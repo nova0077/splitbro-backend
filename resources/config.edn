@@ -1,0 +1,41 @@
+{:env #profile {:dev "dev"
+                :test "test"
+                :prod "prod"}
+ :port #profile {:dev 3000
+                  :test 3001
+                  :prod 8080}
+ :database {:dbtype "sqlite"
+           :dbname #profile {:dev "resources/db.sqlite3"
+                            :test "resources/test.db.sqlite3"
+                            :prod #or [#env DATABASE_URL "resources/db.sqlite3"]}} 
+ :auth {:jwt-secret #or [#env JWT_SECRET "your-secret-key-here"]
+        :token-expiry-hours #profile {:dev 24
+                                      :test 1
+                                      :prod 8}
+        :refresh-token-expiry-days #profile {:dev 7
+                                            :test 1
+                                            :prod 30}}
+ :logging {:level #profile {:dev :debug
+                            :test :info
+                            :prod :info}
+           :console? #profile {:dev true
+                               :test false
+                               :prod false}
+           :file? #profile {:dev false
+                            :test false
+                            :prod true}
+           :file-path #profile {:dev nil
+                                :test nil
+                                :prod "logs/app.log"}}
+ :cors {:allowed-origins #profile {:dev ["http://localhost:3000" "http://localhost:3449" "http://localhost:4000" "http://localhost:4001" "http://localhost:4002"]
+                                    :test ["http://localhost:3001"]
+                                    :prod #or [#env ALLOWED_ORIGINS ["https://yourdomain.com"]]}} 
+ :server {:thread-pool-size #profile {:dev 4
+                                       :test 2
+                                       :prod 8}
+          :max-body-size #profile {:dev 8388608  ; 8MB
+                                    :test 8388608
+                                    :prod 16777216} ; 16MB
+          :timeout-ms #profile {:dev 30000
+                                 :test 10000
+                                 :prod 60000}}}
